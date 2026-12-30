@@ -1,0 +1,5 @@
+:root{color-scheme:light dark;font-family:system-ui,sans-serif}
+main{max-width:20rem;margin:15vh auto;padding:1.5rem;border-top:6px solid #176b87}
+form,label{display:grid;gap:.4rem}form{gap:1rem}
+input,button{font:inherit;padding:.6rem}
+button{background:#176b87;color:#fff;border:0;cursor:pointer}

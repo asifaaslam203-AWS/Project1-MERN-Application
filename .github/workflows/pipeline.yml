@@ -1,0 +1,54 @@
+name: pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - run: cp .env.example .env && docker compose up -d --build
+
+      - name: Test login
+        run: |
+          curl --fail --retry 20 --retry-delay 3 --retry-all-errors \
+            -H 'Content-Type: application/json' \
+            -d '{"username":"ASIFA","password":"ASifA@123"}' \
+            http://localhost:8080/api/login
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-north-1
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push
+        run: |
+          for s in frontend backend; do
+            docker build -t ${{ steps.ecr.outputs.registry }}/mern-$s:latest ./$s
+            docker push ${{ steps.ecr.outputs.registry }}/mern-$s:latest
+          done
+
+      - run: aws ecs update-service --cluster mern --service mern --force-new-deployment
