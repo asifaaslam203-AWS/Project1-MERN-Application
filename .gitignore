@@ -4,4 +4,3 @@ dist/
 .terraform/
 *.tfstate*
 *.tfvars
-.env.example
