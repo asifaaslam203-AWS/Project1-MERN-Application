@@ -122,7 +122,7 @@ resource "aws_ecs_task_definition" "app" {
 
       environment = [
         { name = "MONGO_URL", value = "mongodb://localhost:27017/app" },
-        { name = "ADMIN_USER", value = "admin" }
+        { name = "ADMIN_USER", value = "ASIFA" }
       ]
 
       secrets = [
